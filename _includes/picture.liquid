@@ -1,0 +1,12 @@
+{%- comment -%}
+  Responsive picture. The .webp copies (480, 800 and 1400 px wide) are made by jekyll-imagemagick during the build.
+  Parameters: path, alt, sizes, class, width, height, eager
+{%- endcomment -%}
+{%- assign stem = include.path | remove: '.jpeg' | remove: '.jpg' | remove: '.png' | relative_url -%}
+<picture>
+  <source type="image/webp" srcset="{{ stem }}-480.webp 480w, {{ stem }}-800.webp 800w, {{ stem }}-1400.webp 1400w" sizes="{{ include.sizes | default: '100vw' }}">
+  <img src="{{ include.path | relative_url }}" alt="{{ include.alt | escape }}"
+    {%- if include.class %} class="{{ include.class }}"{% endif -%}
+    {%- if include.width %} width="{{ include.width }}" height="{{ include.height }}"{% endif -%}
+    {%- if include.eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+</picture>

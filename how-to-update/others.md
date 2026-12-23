@@ -23,7 +23,7 @@ You normally do **not** edit `_pages/others.md`.
 1. Copy `_quotes/copy-me.md` to a new file, for example  
    `_quotes/2026-09-28-a-line.md`
 2. Set `published: true`. Leave `copy-me.md` as `published: false` so it stays hidden.
-3. Set `date`. Newer dates appear first.
+3. Set `date`. The page shows one quote at a time, with arrows to the next; the newest comes first.
 4. Optionally set `author` and `source`. They show on one line under the text.
 5. Write the quote or paragraph under the `---` block. Blank lines start a new paragraph.
 
@@ -40,10 +40,20 @@ The line you want to keep.
 A second paragraph, if you want one.
 ```
 
+For a verse in another language, you can add `lang` (`sa` for Sanskrit, `hi` for Hindi) and a meaning below it. See `_quotes/gita-2-47.md`:
+
+```yaml
+lang: sa
+source_lang: hi
+meaning_title: भावार्थ
+meaning: One paragraph with the meaning.
+meaning_lang: hi
+```
+
 6. Save and refresh. If the quote does not appear, restart the local server once:
 
 ```bash
-bundle exec jekyll serve --host 127.0.0.1 --port 4000
+./preview.sh
 ```
 
 The quotes folder is registered in `_config.yml`. A server that was already running before that change will not see new quote files until it is restarted.
@@ -54,7 +64,7 @@ See **[bookshelf.md](bookshelf.md)**.
 
 ## Change the Quotes picture
 
-Replace `assets/img/others/quotes.svg`, or point `img` in `_pages/quotes.md` at another file under `assets/img/`. The tile is square; the picture is cropped to fill it. The word **Quotes** is the page `title`, shown under the picture.
+The tile shows your newest quote. To use a picture instead, remove the `preview: quotes` line in `_pages/quotes.md`, then replace `assets/img/others/quotes.svg`, or point `img` in `_pages/quotes.md` at another file under `assets/img/`. The tile is square; the picture is cropped to fill it. The word **Quotes** is the page `title`, shown under the picture.
 
 ## Add another square later (blog, and so on)
 

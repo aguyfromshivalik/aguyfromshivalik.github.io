@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Potential Energy Surface — Sampling to Dynamics</title>
 <style>
+  @font-face{font-family:"Hanken Grotesk";src:url("../fonts/site/hanken-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;}
   :root{
-    --paper:#f2efe6;
+    --paper:#fbfcfb;
     --ink:#1b2430;
     --muted:#83887f;
     --teal:#0f6f66;
@@ -18,7 +19,7 @@
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --paper:#12161c;
+      --paper:#1f2426;
       --ink:#eef0ea;
       --muted:#8b9199;
       --line: rgba(255,255,255,0.10);
@@ -27,7 +28,7 @@
     }
   }
   :root[data-theme="dark"]{
-    --paper:#12161c;
+    --paper:#1f2426;
     --ink:#eef0ea;
     --muted:#8b9199;
     --line: rgba(255,255,255,0.10);
@@ -40,7 +41,7 @@
     margin:0;
     background:var(--paper);
     color:var(--ink);
-    font-family:"Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+    font-family:"Hanken Grotesk", system-ui, sans-serif;
     padding-top:env(safe-area-inset-top,0px);
     padding-bottom:env(safe-area-inset-bottom,0px);
     overflow-x:hidden;
@@ -100,7 +101,7 @@
       linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/32px 32px,
       var(--paper);
     border:1px solid var(--line);
-    touch-action:none;
+    touch-action:pan-y;
     cursor:grab;
   }
   .pes-canvas-frame:active{ cursor:grabbing; }
@@ -186,7 +187,7 @@
   .pes-stepper svg{ width:100%; height:100%; overflow:visible; display:block; }
   .pes-node{ cursor:pointer; }
   .pes-node text{
-    font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
     font-size:11.5px;
     fill:var(--muted);
     user-select:none;
@@ -238,7 +239,7 @@
     position:absolute;
     left:0; top:0;
     white-space:nowrap;
-    font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
     font-weight:600;
     font-size:13px;
     letter-spacing:0.01em;
@@ -264,7 +265,7 @@
 <div class="pes-wrap">
   <div class="pes-intro">
     <p>From potential energy surface to reaction dynamics</p>
-    <p class="hint">drag to rotate · scroll to zoom</p>
+    <p class="hint">drag to rotate · Ctrl + scroll to zoom</p>
   </div>
 
   <div class="pes-canvas-frame" id="pesFrame">
@@ -291,6 +292,18 @@
 <script>
 (function(){
   "use strict";
+
+  // Without the 3D library or WebGL, say so instead of leaving an empty grid.
+  const probe = document.createElement("canvas");
+  if (!window.THREE || !(probe.getContext("webgl2") || probe.getContext("webgl"))) {
+    const note = document.createElement("p");
+    note.textContent = "This 3D figure needs WebGL, which is not available in this browser. It shows four steps: choose geometries, calculate their energies, fit a surface through them, then run a trajectory on it.";
+    note.style.cssText = "max-width:34rem;margin:0;padding:2rem;line-height:1.6";
+    document.getElementById("pesFrame").replaceChildren(note);
+    document.querySelector(".pes-controls").style.display = "none";
+    document.querySelector(".hint").style.display = "none";
+    return;
+  }
 
   // ---------------------------------------------------------------
   // Palette
@@ -758,8 +771,11 @@
     updateCamera();
   });
   frame.addEventListener("pointerup", () => { dragging = false; });
+  frame.addEventListener("pointercancel", () => { dragging = false; });
   frame.addEventListener("pointerleave", () => { dragging = false; });
+  // Plain scrolling belongs to the page, so zoom only with Ctrl (or a pinch on a trackpad, which sends the same thing).
   frame.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     radius = Math.min(28, Math.max(9, radius + e.deltaY * 0.01));
     updateCamera();
@@ -793,7 +809,7 @@
     let svg = `<path d="${path}" fill="none" stroke="var(--bar-track)" stroke-width="6" stroke-linecap="round"/>
       <path id="pesBarFill" d="${path}" fill="none" stroke="var(--bar-fill)" stroke-width="6" stroke-linecap="round"/>`;
     xs.forEach((x, i) => {
-      svg += `<g class="pes-node" data-i="${i}">
+      svg += `<g class="pes-node" data-i="${i}" tabindex="0" role="button" aria-label="${STAGE_NAMES[i]}">
         <circle cx="${x}" cy="${y}" r="11" fill="transparent" data-role="hit"/>
         <circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--ink)" stroke-width="1.4" opacity="0" data-role="halo"/>
         <circle cx="${x}" cy="${y}" r="5" fill="var(--ink)" stroke="var(--paper)" stroke-width="2" data-role="dot"/>
@@ -806,6 +822,11 @@
     bar.fill.setAttribute("stroke-dasharray", `${bar.len} ${bar.len}`);
     stepperSvg.querySelectorAll(".pes-node").forEach((g) => {
       g.addEventListener("click", () => jumpTo(parseInt(g.dataset.i, 10)));
+      g.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        jumpTo(parseInt(g.dataset.i, 10));
+      });
     });
     setBar(bar.progress);
     paintStepper(stage);

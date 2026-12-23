@@ -13,12 +13,13 @@ This `how-to-update/` folder (and the root `README.md`) are **excluded from the 
 | News (`/news/`, also “What happened recently” on Home) | `_news/*.md` |
 | Publications (`/publications/`) | `_bibliography/papers.bib` + `assets/img/publication_preview/` |
 | Research (`/research/`) | `_pages/research.md` (+ `assets/html/pes_interactive.html` for the demo) |
+| Animations (`/animations/`) | See [animations.md](animations.md) |
 | Memories (`/memories/`) | See [memories.md](memories.md) |
 | Others (`/others/`) and Quotes | See [others.md](others.md) |
 | My bookshelf (`/others/bookshelf/`) | See [bookshelf.md](bookshelf.md) |
 | Contact (`/contact/`) | `_pages/contact.md` |
 | Nav bar tabs | `_pages/*.md` → `nav: true` / `nav_order` |
-| Social icons (Home bottom) | `_data/socials.yml` |
+| Profile links (Home intro and footer) | `_data/socials.yml` |
 | “Where the work appeared” covers | See [journal_covers.md](journal_covers.md) |
 | Site title / URL / footer text | `_config.yml` |
 
@@ -55,12 +56,12 @@ Put the image in `assets/img/` (e.g. `assets/img/profile_pic.jpg`).
 In the same front matter:
 
 ```yaml
-selected_papers: true    # “Recent publications” (bib entries with selected = {true})
+reaction_visual: true    # the lithium reaction at the top; reaction and reaction_link set its words and where a click leads
+selected_papers: true    # “Selected papers” (bib entries with selected = {true})
 journal_covers: true     # “Where the work appeared” cover strip
-social: true             # email / ORCID / Scholar / GitHub icons
+social: true             # email / ORCID / Scholar / GitHub links
 announcements:
   enabled: true
-  scrollable: true
   limit: 3               # how many news items on Home
 ```
 
@@ -72,7 +73,7 @@ announcements:
 Each item is its own `.md` file (date + short text). They show on:
 
 - Home → **What happened recently** (limited by `announcements.limit`)
-- News page (`_pages/information.md` / `/news/` depending on your permalinks)
+- News page (`_pages/news.md`, at `/news/`; the old `/information/` address forwards there)
 
 To add news: copy an existing `_news/announcement_*.md`, set a new date/title/body, save. Newer dates appear first.
 
@@ -104,7 +105,7 @@ images:
     alt: Second photo
 ```
 
-Paths are relative to `assets/img/`. Small photos appear before the news text on the **News** page (`/news/`); Home → **What happened recently** stays text-only. Click a photo to open a same-page popup (blurred background). If there are two or more photos, use the arrows (or ←/→) to switch between them. Close with the button, backdrop click, or Escape.
+Paths are relative to `assets/img/`. Small photos appear under the news text on the **News** page (`/news/`); Home → **What happened recently** stays text-only. Click a photo to open it full screen. If there are two or more photos, use the arrows (or ←/→) to switch between them. Close with the button or Escape.
 
 ---
 
@@ -121,12 +122,20 @@ Paths are relative to `assets/img/`. Small photos appear before the news text on
 
 ```bibtex
 preview = {my_figure.jpg},   % file in assets/img/publication_preview/
-selected = {true},           % also list under Home → Recent publications
+selected = {true},           % also list under Home → Selected papers
+additional_info = {...},    % optional one-line summary under the paper; keep it on one line
 pdf = {file.pdf},            % optional, if you host a PDF
 doi = {10.xxxx/...},
+month = {09},                % two digits; papers are sorted by year, then month
+note = {Preprint},           % shown after the year; "Accepted (preprint on Research Square)" links the words in brackets to the doi
+slides = {file.pdf},         % optional, a file in assets/pdf/
 ```
 
 3. For a preview thumbnail, put the image in `assets/img/publication_preview/` and set `preview = {filename}`.
+
+### Formulas in titles
+
+Write `LiH<sup>+</sup>`, `H<sub>2</sub>`, `<i>v</i>` and `→`. The Cite button turns these into LaTeX.
 
 ### Tip
 
@@ -149,11 +158,11 @@ Change the iframe `src` in `research.md` only if you rename or move that HTML fi
 
 ---
 
-## Social icons
+## Profile links
 
 **File:** `_data/socials.yml`
 
-Order in the file = order of icons. Supported keys include `email`, `orcid_id`, `scholar_userid`, `github_username`, etc. Comment a line with `#` to hide that icon.
+Order in the file = order of links. Supported keys include `email`, `orcid_id`, `scholar_userid`, `github_username`, etc. Comment a line with `#` to hide that link.
 
 Home must have `social: true` in `_pages/about.md` (already set).
 
@@ -168,7 +177,7 @@ nav: true
 nav_order: 2    # smaller = earlier (left)
 ```
 
-Examples currently used: Research, Publications, Contact, News, Memories. Set `nav: false` (or remove `nav`) to hide a page from the bar without deleting it.
+Current order: Home, Research, Publications, News, Memories, Others, Contact. Set `nav: false` (or remove `nav`) to hide a page from the bar without deleting it.
 
 ---
 
@@ -204,10 +213,10 @@ Avoid casual edits to plugin/theme blocks unless you know what they do.
 
 ## Preview changes locally
 
-From the repo root (with Ruby/Bundler set up as for al-folio):
+From the repo root (see the main `README.md` for the one-time setup):
 
 ```bash
-bundle exec jekyll serve --host 127.0.0.1 --port 4000
+./preview.sh
 ```
 
 Then open `http://127.0.0.1:4000/`.

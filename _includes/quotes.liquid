@@ -1,23 +1,26 @@
-<div class="others-quotes">
-  {% if site.quotes != blank and site.quotes.size > 0 %}
-    {% assign quotes = site.quotes | sort: "date" | reverse %}
-    {% for quote in quotes %}
-      <article class="others-quote">
-        <div class="others-quote-body">
-          {{ quote.content }}
-        </div>
-        {% if quote.author or quote.source %}
-          <p class="others-quote-by">
-            {%- if quote.author -%}{{ quote.author }}{%- endif -%}
-            {%- if quote.source -%}
-              {%- if quote.author -%}, {% endif -%}
-              {{ quote.source }}
-            {%- endif -%}
-          </p>
-        {% endif %}
-      </article>
-    {% endfor %}
-  {% else %}
-    <p class="others-empty">No quotes yet.</p>
-  {% endif %}
+{%- comment -%} Optional in a quote: lang (language of the quote), source_lang, and a meaning with meaning_title and meaning_lang. {%- endcomment -%}
+{%- comment -%} One quote at a time, newest first. Behaviour: assets/js/site.js. Without JavaScript all quotes stand below each other. {%- endcomment -%}
+{%- assign quotes = site.quotes | sort: 'date' | reverse -%}
+<div class="quotes" data-quotes>
+<div class="quotes-stage" aria-live="polite">
+{% for quote in quotes %}
+  <figure class="quote{% if forloop.first %} is-now{% endif %}">
+    <blockquote{% if quote.lang %} lang="{{ quote.lang }}"{% endif %}>{{ quote.content }}</blockquote>
+    {% if quote.author or quote.source %}
+      <figcaption{% if quote.source_lang %} lang="{{ quote.source_lang }}"{% endif %}>{{ quote.author }}{% if quote.author and quote.source %}, {% endif %}{{ quote.source }}</figcaption>
+    {% endif %}
+    {% if quote.meaning %}
+      <div class="quote-meaning"{% if quote.meaning_lang %} lang="{{ quote.meaning_lang }}"{% endif %}>
+        <h2>{{ quote.meaning_title | default: 'Meaning' }}</h2>
+        <p>{{ quote.meaning }}</p>
+      </div>
+    {% endif %}
+  </figure>
+{% endfor %}
+</div>
+{% if quotes.size > 1 %}
+<button type="button" class="carousel-arrow quotes-previous" data-previous aria-label="Previous quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l-9 9 9 9"/></svg></button>
+<button type="button" class="carousel-arrow quotes-next" data-next aria-label="Next quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button>
+<p class="quotes-count" data-count>1 of {{ quotes.size }}</p>
+{% endif %}
 </div>

@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Accepted in JCP: H + LiHe<sup>+</sup> → LiH<sup>+</sup> + He dynamics. :sparkles:
+Accepted in JCP: H + LiHe<sup>+</sup> → LiH<sup>+</sup> + He dynamics. ✨

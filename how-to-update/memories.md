@@ -1,6 +1,6 @@
 # How to update: Memories (photos)
 
-The **Memories** page (`/memories/`) shows horizontal strips by place.
+The **Memories** page (`/memories/`) shows a carousel of overlapping photos for each place, with the caption of the middle one below.
 It is driven by two things only — you normally do **not** edit `_pages/photos.md`.
 
 ## Where things live
@@ -25,11 +25,11 @@ Examples of strip ids: `hcu`, `unipd`.
     - file: lab_2026.jpg
       width: 2000
       height: 1333
-      alt: Short caption for accessibility
+      alt: Caption shown under the photo
 ```
 
 5. Match `width` / `height` to the real image size (pixels).  
-   Order in the YAML = order left → right in the strip.
+   Order in the YAML = order in the carousel.
 6. Rebuild / refresh the site so Jekyll reloads `_data` and new assets.
 
 ### Quick tip for dimensions
@@ -69,3 +69,16 @@ python3 -c "from PIL import Image; im=Image.open('assets/img/memories/unipd/lab_
 - No change to nav: Memories is already `_pages/photos.md` with `nav: true`.
 - No PhotoSwipe / popup config for normal adds.
 - Do not put large private notes in `_pages/` if you do not want them on the public site.
+
+## The carousel
+
+The current photo is in the middle, with two more peeking out on each side. The arrows, the dots, a swipe, the left and right arrow keys or a click on a side photo change it. A click on the middle photo opens it in full size. New places and photos get this by themselves.
+
+It moves on every 5 seconds while it is in view. It waits while the mouse is over it, and stops when a visitor changes the photo or presses pause. It never moves by itself for visitors who asked their device for less motion. To change the pace, edit `waited < 10` (half seconds) in `assets/js/site.js`.
+
+The middle photo is shown whole, whatever its shape. Visitors without JavaScript see a plain row of photos.
+
+| What | Path |
+| --- | --- |
+| Look | `_sass/_site.scss`, from "The carousel" |
+| Behaviour | `assets/js/site.js`, from "Memories: an overlapping carousel" |

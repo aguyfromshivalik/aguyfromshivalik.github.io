@@ -1,0 +1,25 @@
+{%- comment -%}
+  Where the H2 goes after H + LiH+ -> H2 + Li+, at eight collision energies. Playback and data: assets/js/directions.js
+{%- endcomment -%}
+<figure class="roaming directions" data-directions>
+  <canvas class="directions-plot" role="img" aria-label="A sphere of dots around the collision. Each dot marks the direction in which one H2 molecule left. At low energy most dots come from indirect collisions and are spread over the sphere. At higher energy nearly all come from direct collisions, and they crowd around the direction in which the hydrogen atom was travelling."></canvas>
+  <ul class="directions-key" aria-hidden="true">
+    <li class="direct">Direct collision</li>
+    <li class="indirect">Indirect collision</li>
+  </ul>
+  <div class="player" data-controls hidden>
+    <button type="button" class="player-button" aria-label="Play">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6L19 12z"/><path class="icon-pause" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>
+    </button>
+    <div class="player-track">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path data-curve/></svg>
+      <svg class="player-done" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path data-curve/></svg>
+      <span class="player-head" aria-hidden="true"></span>
+      <input type="range" min="0" max="800" step="10" value="100" aria-label="Collision energy">
+    </div>
+    <span class="player-time" data-energy></span>
+    <span class="player-key">Share of direct collisions, one step for each collision energy</span>
+  </div>
+  <p class="roaming-stage" data-words></p>
+  <noscript><p>This animation needs JavaScript.</p></noscript>
+</figure>

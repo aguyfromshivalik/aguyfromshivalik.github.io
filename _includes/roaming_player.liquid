@@ -1,0 +1,18 @@
+{%- comment -%} The full player, used on Animations. Playback: assets/js/roaming.js {%- endcomment -%}
+<figure class="roaming" data-roaming-player>
+  {% include roaming_trajectory.svg %}
+  <div class="player" data-roaming-controls hidden>
+    <button type="button" class="player-button" aria-label="Play">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6L19 12z"/><path class="icon-pause" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>
+    </button>
+    <div class="player-track">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path data-roaming-curve/></svg>
+      <svg class="player-done" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path data-roaming-curve/></svg>
+      <span class="player-head" aria-hidden="true"></span>
+      <input type="range" min="0" max="1561" value="1561" aria-label="Time in the collision">
+    </div>
+    <span class="player-time" data-roaming-time></span>
+    <span class="player-key">Distance between the two hydrogen atoms</span>
+  </div>
+  <p class="roaming-stage" data-roaming-stage></p>
+</figure>

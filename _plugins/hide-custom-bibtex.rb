@@ -12,6 +12,16 @@ module Jekyll
 
       return input
     end
+
+    # Turn the HTML used in titles into LaTeX, so a copied BibTeX entry compiles.
+    def bibtexMarkup(input)
+      input
+        .gsub(%r{<sup>(.*?)</sup>}, '$^{\\1}$')
+        .gsub(%r{<sub>(.*?)</sub>}, '$_{\\1}$')
+        .gsub(%r{<i>(.*?)</i>}, '\\textit{\\1}')
+        .gsub('→', '$\\rightarrow$')
+        .gsub('–', '--')
+    end
   end
 end
 

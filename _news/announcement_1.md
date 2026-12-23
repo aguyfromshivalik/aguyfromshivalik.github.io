@@ -10,4 +10,4 @@ images:
     alt: With labmates
 ---
 
-I have successfully defended my PhD thesis (<a href='/assets/pdf/phd_viva_voce.pdf'> Slides </a>). 🥳
+I have successfully defended my PhD thesis (<a href='/assets/pdf/phd_viva_voce.pdf'>Slides</a>). 🥳

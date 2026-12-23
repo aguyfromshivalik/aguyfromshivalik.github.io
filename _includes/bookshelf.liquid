@@ -1,95 +1,47 @@
-<div class="shelf-page">
-  {% assign books = site.shelf | sort: "order" %}
-  {% if books != blank and books.size > 0 %}
-    <div class="shelf">
-      {% for book in books %}
-        <button
-          type="button"
-          class="shelf-book"
-          data-shelf-id="shelf-book-{{ forloop.index }}"
-          aria-label="{{ book.title | escape }}"
-        >
-          <span class="shelf-cover">
-            {% if book.cover %}
-              <img src="{{ book.cover | relative_url }}" alt="">
-            {% else %}
-              <span class="shelf-book-fallback">{{ book.title }}</span>
-            {% endif %}
-          </span>
-          <span class="shelf-caption">
-            <span class="shelf-title">{{ book.title }}</span>
-            {% if book.author %}
-              <span class="shelf-author">{{ book.author }}</span>
-            {% endif %}
-          </span>
-        </button>
-      {% endfor %}
-    </div>
-
-    {% for book in books %}
-      <div id="shelf-book-{{ forloop.index }}" class="shelf-source" hidden>
-        <h2>{{ book.title }}</h2>
-        {% if book.author %}
-          <p class="shelf-by">{{ book.author }}</p>
-        {% endif %}
-        {% if book.content != blank %}
-          <div class="shelf-source-body">{{ book.content }}</div>
-        {% endif %}
-      </div>
-    {% endfor %}
-  {% else %}
-    <p class="others-empty">No books yet.</p>
-  {% endif %}
-
-  <div class="shelf-popup" hidden>
-    <button type="button" class="shelf-popup-backdrop" aria-label="Close"></button>
-    <div class="shelf-popup-dialog" role="dialog" aria-modal="true" aria-labelledby="shelf-popup-title">
-      <button type="button" class="shelf-popup-close">Close</button>
-      <div class="shelf-popup-body"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function () {
-    var root = document.querySelector('.shelf-page');
-    if (!root) return;
-    var popup = root.querySelector('.shelf-popup');
-    var popupBody = root.querySelector('.shelf-popup-body');
-    var closeBtn = root.querySelector('.shelf-popup-close');
-    var backdrop = root.querySelector('.shelf-popup-backdrop');
-    var lastFocus = null;
-
-    function openBook(id) {
-      var source = document.getElementById(id);
-      if (!source || !popup || !popupBody) return;
-      popupBody.innerHTML = source.innerHTML;
-      var heading = popupBody.querySelector('h2');
-      if (heading) heading.id = 'shelf-popup-title';
-      lastFocus = document.activeElement;
-      popup.hidden = false;
-      document.body.classList.add('shelf-popup-open');
-      closeBtn.focus();
-    }
-
-    function closeBook() {
-      if (!popup || popup.hidden) return;
-      popup.hidden = true;
-      popupBody.innerHTML = '';
-      document.body.classList.remove('shelf-popup-open');
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-    }
-
-    root.querySelectorAll('.shelf-book').forEach(function (button) {
-      button.addEventListener('click', function () {
-        openBook(button.getAttribute('data-shelf-id'));
-      });
-    });
-
-    closeBtn.addEventListener('click', closeBook);
-    backdrop.addEventListener('click', closeBook);
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeBook();
-    });
-  })();
-</script>
+{%- comment -%}
+  All books stand on one shelf, in the order of `order`. A book with `reading: true` carries a red "Reading" ribbon,
+  and a book with a note a yellow "Note" slip; picking it opens the note. Without JavaScript the shelf is a grid of
+  covers with the notes below. Behaviour: assets/js/site.js. Look: _sass/_site.scss, from "The bookshelf".
+{%- endcomment -%}
+{%- assign books = site.shelf | sort: 'order' -%}
+{%- assign reading = books | where: 'reading', true -%}
+{%- assign with_note = 0 -%}
+{%- capture notes -%}
+  {% for book in books %}
+    {% assign note = book.content | strip_html | strip %}
+    {% if note != '' %}
+      {% assign with_note = with_note | plus: 1 %}
+      <dialog class="note-panel" id="note-{{ book.slug }}" aria-labelledby="note-{{ book.slug }}-title">
+        <div class="note-sheet">
+          <button type="button" class="note-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Close</button>
+          {% if book.cover %}{% include picture.liquid path=book.cover alt="" sizes="15rem" %}{% else %}<span class="book-blank"></span>{% endif %}
+          <div class="note-head">
+            <h2 id="note-{{ book.slug }}-title">{{ book.title }}</h2>
+            {% if book.author %}<p>{{ book.author }}</p>{% endif %}
+            {% if book.reading %}<p><span class="mark mark-reading">Reading</span></p>{% endif %}
+          </div>
+          <div class="note-text" data-note="My note on {{ book.title | escape }}">{{ book.content }}</div>
+        </div>
+      </dialog>
+    {% endif %}
+  {% endfor %}
+{%- endcapture -%}
+<ul class="shelf-key">
+  {% if reading.size > 0 %}<li><span class="mark mark-reading">Reading</span> I am reading it now</li>{% endif %}
+  {% if with_note > 0 %}<li><span class="mark mark-note">Note</span> I wrote a note, pick the book to read it</li>{% endif %}
+</ul>
+<ul class="shelf" data-shelf>
+  {% for book in books %}
+    {% assign note = book.content | strip_html | strip %}
+    <li class="book">
+      <button type="button"{% if note != '' %} aria-haspopup="dialog" data-opens="note-{{ book.slug }}"{% else %} aria-pressed="false"{% endif %}>
+        <span class="book-pull"><span class="book-turn">
+          {% if book.reading or note != '' %}<span class="book-marks">{% if book.reading %}<span class="mark mark-reading">Reading</span> {% endif %}{% if note != '' %}<span class="mark mark-note">Note</span> {% endif %}</span>{% endif %}
+          <span class="book-spine"><span class="book-title">{{ book.title }}</span>{% if book.author %} <span class="book-author">{{ book.author }}</span>{% endif %}</span>
+          <span class="book-cover">{% if book.cover %}{% include picture.liquid path=book.cover alt="" sizes="11rem" %}{% else %}<span class="book-blank"></span>{% endif %}</span>
+        </span></span>
+      </button>
+    </li>
+  {% endfor %}
+</ul>
+<div class="shelf-notes">{{ notes }}</div>

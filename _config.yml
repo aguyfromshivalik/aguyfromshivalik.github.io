@@ -9,11 +9,10 @@ last_name: Rawat
 contact_note: >
 
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Personal website of Ajay M. Rawat.
+  Ajay M. Rawat, postdoc in theoretical chemistry at the University of Padova. Reaction dynamics, potential energy surfaces and machine learning.
 footer_text: >
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
 
-keywords: jekyll, jekyll-theme, academic-website, portfolio-website # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: 🌌 # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
@@ -120,13 +119,7 @@ disqus_shortname: al-folio # put your disqus shortname
 # External sources.
 # If you have blog posts published on medium.com or other external sources,
 # you can display them in your blog by adding a link to the RSS feed.
-external_sources:
-  - name: medium.com
-    rss_url: https://medium.com/@al-folio/feed
-  - name: Google Blog
-    posts:
-      - url: https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
-        published_date: 2024-05-14
+external_sources: # none
 
 # -----------------------------------------------------------------------------
 # Newsletter
@@ -142,14 +135,8 @@ newsletter:
 # -----------------------------------------------------------------------------
 
 collections:
-  books:
-    output: true
   news:
-    defaults:
-      layout: post
-    output: true
-  projects:
-    output: true
+    output: false # shown on /news/ and on the home page
   quotes:
     output: false
   shelf:
@@ -173,9 +160,80 @@ kramdown:
       start_line: 1
 
 # Includes & excludes
-include: ["_pages", "_scripts"]
+include: ["_pages"]
 exclude:
   - bin/
+  - preview.sh
+  - orignal_README.md
+  - requirements.txt
+  - node_modules/
+  # Sample content that came with the al-folio theme. It stays in the folder but is not published.
+  - _projects/
+  - _books/
+  - assets/audio/
+  - assets/video/
+  - assets/bibliography/
+  - assets/json/
+  - assets/jupyter/
+  - assets/plotly/
+  - assets/html/relativity.html
+  - assets/current_add.html
+  - assets/pdf/phd_final.pdf
+  - assets/img/book_covers/
+  - assets/img/prof_pic_bw.png
+  - assets/img/news/README.md
+  - assets/img/publication_preview/brownian-motion.gif
+  - assets/img/publication_preview/wave-mechanics.gif
+  - _scripts/
+  # Theme libraries this design no longer uses.
+  - assets/webfonts/
+  - assets/css/*.css
+  - assets/css/*.map
+  - assets/fonts/academicons.ttf
+  - assets/fonts/academicons.woff
+  - assets/fonts/scholar-icons.ttf
+  - assets/fonts/scholar-icons.woff
+  - assets/fonts/tabler-icons-filled.ttf
+  - assets/fonts/tabler-icons-filled.woff
+  - assets/fonts/tabler-icons-filled.woff2
+  - assets/fonts/tabler-icons-outline.ttf
+  - assets/fonts/tabler-icons-outline.woff
+  - assets/fonts/tabler-icons-outline.woff2
+  - assets/fonts/tabler-icons.ttf
+  - assets/fonts/tabler-icons.woff
+  - assets/fonts/tabler-icons.woff2
+  - assets/js/distillpub/
+  - assets/js/search/
+  - assets/js/bibsearch.js
+  - assets/js/bootstrap-toc.min.js
+  - assets/js/bootstrap.bundle.min.js
+  - assets/js/bootstrap.bundle.min.js.map
+  - assets/js/chartjs-setup.js
+  - assets/js/common.js
+  - assets/js/copy_code.js
+  - assets/js/diff2html-setup.js
+  - assets/js/echarts-setup.js
+  - assets/js/highlight-search-term.js
+  - assets/js/jupyter_new_tab.js
+  - assets/js/leaflet-setup.js
+  - assets/js/masonry.js
+  - assets/js/mermaid-setup.js
+  - assets/js/newsletter.js
+  - assets/js/no_defer.js
+  - assets/js/plotly-setup.js
+  - assets/js/progress-bar.js
+  - assets/js/pseudocode-setup.js
+  - assets/js/search-setup.js
+  - assets/js/shortcut-key.js
+  - assets/js/tabs.min.js
+  - assets/js/theme.js
+  - assets/js/tooltips-setup.js
+  - assets/js/typograms.js
+  - assets/js/vanilla-back-to-top.min.js
+  - assets/js/vega-setup.js
+  - assets/js/venobox-setup.js
+  - assets/js/wechat.js
+  - assets/js/zoom.js
   - CONTRIBUTING.md
   - CUSTOMIZE.md
   - Dockerfile
@@ -238,12 +296,14 @@ defaults:
 
 sass:
   style: compressed
+  sourcemap: never
 
 # -----------------------------------------------------------------------------
 # Jekyll Minifier
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
+  compress_css: false # Sass already compresses it
   compress_javascript: false # set to false since we are using terser as the js minifier
   exclude: ["robots.txt", "assets/js/search/*.js"]
 
@@ -266,8 +326,6 @@ jekyll-archives:
       year: "/blog/:year/"
       tags: "/blog/:type/:name/"
       categories: "/blog/:type/:name/"
-  books:
-    enabled: [year, tags, categories] # enables year, tag and category archives (remove if you need to disable one of them).
 
 display_tags: ["formatting", "images", "links", "math", "code", "blockquotes"] # these tags will be displayed on the front page of your blog
 display_categories: ["external-services"] # these categories will be displayed on the front page of your blog
@@ -277,8 +335,8 @@ display_categories: ["external-services"] # these categories will be displayed o
 # -----------------------------------------------------------------------------
 
 scholar:
-  last_name: [Rawat] # [Rawat]    Check what to write (Aj)
-  first_name: [Ajay Mohan Singh]# [Albert, A.]  # Check what to write (Aj)
+  last_name: [Rawat]
+  first_name: [Ajay Mohan Singh, Ajay M. S.] # every spelling of your first names used in papers.bib
 
   style: apa
   locale: en
@@ -300,6 +358,8 @@ scholar:
   query: "@*"
   group_by: year
   group_order: descending
+  sort_by: year,month
+  order: descending
 
 # Display different badges withs stats for your publications
 # Customize badge behavior in _layouts/bib.liquid
@@ -350,8 +410,7 @@ enable_publication_thumbnails: true
 # These are the defaults
 external_links:
   enabled: true
-  rel: external nofollow noopener
-  target: _blank
+  rel: external noopener
   exclude:
 
 # -----------------------------------------------------------------------------

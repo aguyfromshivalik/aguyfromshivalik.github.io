@@ -1,0 +1,23 @@
+---
+layout: none
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+{%- assign items = site.news | sort: 'date' | reverse %}
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}: news</title>
+  <link href="{{ '/feed.xml' | absolute_url }}" rel="self"/>
+  <link href="{{ '/news/' | absolute_url }}"/>
+  <id>{{ '/news/' | absolute_url }}</id>
+  <updated>{{ items.first.date | date_to_xmlschema }}</updated>
+  <author><name>{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}</name></author>
+  {%- for item in items %}
+  <entry>
+    <title>{{ item.content | strip_html | strip | xml_escape }}</title>
+    <link href="{{ '/news/' | absolute_url }}#{{ item.slug }}"/>
+    <id>{{ '/news/' | absolute_url }}#{{ item.slug }}</id>
+    <updated>{{ item.date | date_to_xmlschema }}</updated>
+    <content type="html">{{ item.content | strip | xml_escape }}</content>
+  </entry>
+  {%- endfor %}
+</feed>

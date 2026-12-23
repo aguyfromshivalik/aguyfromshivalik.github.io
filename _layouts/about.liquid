@@ -1,84 +1,64 @@
 ---
 layout: default
 ---
-<div class="post home-about">
-  <article>
-    {% if page.profile %}
-      <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
-        {% if page.profile.image %}
-          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-          {% if page.profile.image_circular %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-          {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded' %}
-          {% endif %}
-          {% capture sizes %}(min-width: {{ site.max_width }}) {{ site.max_width | minus: 30 | times: 0.34}}px, (min-width: 576px) 34vw, 95vw{% endcapture %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=page.profile.image
-            cache_bust=true
-          %}
-        {% endif %}
-        {% if page.profile.more_info %}
-          <div class="more-info">{{ page.profile.more_info }}</div>
-        {% endif %}
+<section class="hero{% unless page.reaction_visual %} is-plain{% endunless %}" aria-label="Introduction">
+  <div class="wrap">
+    <div class="hero-text">
+      {% if page.profile.image %}
+        {% assign portrait = page.profile.image | prepend: '/assets/img/' %}
+        {% assign portrait_class = 'portrait' %}
+        {% if page.profile.image_circular %}{% assign portrait_class = 'portrait round' %}{% endif %}
+        {% capture portrait_alt %}Portrait of {{ site.first_name }} {{ site.last_name }}{% endcapture %}
+        {% include picture.liquid path=portrait alt=portrait_alt class=portrait_class sizes="(max-width: 44rem) 7rem, 13rem" eager=true %}
+      {% endif %}
+      <div class="hero-name">
+        <h1>{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}</h1>
+        <p>{{ page.subtitle }}</p>
+      </div>
+      {% if page.social %}{% include social.liquid %}{% endif %}
+    </div>
+    {% if page.reaction_visual %}
+      <div class="hero-visual" data-roaming-player>
+        <a href="{{ page.reaction_link | relative_url }}" aria-label="H + LiH+ gives H2 + Li+, one of the reactions I study. Open the full animation">
+          {% include roaming_trajectory.svg %}
+          <span class="hero-reaction">{{ page.reaction }}</span>
+          <span class="hero-more">See how it happens</span>
+        </a>
+        <div class="hero-pause" data-roaming-controls hidden>
+          <button type="button" class="round-button player-button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6L19 12z"/><path class="icon-pause" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg></button>
+        </div>
       </div>
     {% endif %}
+  </div>
+</section>
 
-    <header class="post-header">
-      <h1 class="post-title">
-        {% if site.title == 'blank' %}
-          {{ site.first_name }}
-          {{ site.middle_name }}
-          {{ site.last_name }}
-        {% else %}
-          {{ site.title }}
-        {% endif %}
-      </h1>
-      <p class="desc">{{ page.subtitle }}</p>
-    </header>
+<div class="wrap">
+  <section class="about-row" aria-label="About">{{ content }}</section>
 
-    <div class="clearfix">{{ content }}</div>
-
-    <!-- Selected papers -->
-    {% if page.selected_papers %}
-      <h2>
-        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">Recent publications</a>
-      </h2>
+  {% if page.selected_papers %}
+    <section class="block">
+      <div class="block-head">
+        <h2>Selected papers</h2>
+        <a href="{{ '/publications/' | relative_url }}">All publications</a>
+      </div>
       {% include selected_papers.liquid %}
-    {% endif %}
+    </section>
+  {% endif %}
 
-    <!-- News -->
-    {% if page.announcements and page.announcements.enabled %}
-      <h2>
-        <a href="{{ '/news/' | relative_url }}" style="color: inherit">What happened recently</a>
-      </h2>
-      {% include news.liquid limit=true hide_photos=true %}
-    {% endif %}
-
-    <!-- Latest posts -->
-    {% if page.latest_posts and page.latest_posts.enabled %}
-      <h2>
-        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">latest posts</a>
-      </h2>
-      {% include latest_posts.liquid %}
-    {% endif %}
-
-    {% if page.journal_covers %}
-      <h2>Where the work appeared</h2>
-      {% include journal_covers.liquid %}
-    {% endif %}
-
-    <!-- Social -->
-    {% if page.social %}
-      <div class="social">
-        <div class="contact-icons">{% include social.liquid %}</div>
-
-        <div class="contact-note">{{ site.contact_note }}</div>
+  {% if page.announcements and page.announcements.enabled %}
+    <section class="block">
+      <div class="block-head">
+        <h2>What happened recently</h2>
+        <a href="{{ '/news/' | relative_url }}">All news</a>
       </div>
-    {% endif %}
+      {% include news.liquid limit=page.announcements.limit hide_photos=true %}
+    </section>
+  {% endif %}
 
-    {% if site.newsletter and site.newsletter.enabled and site.footer_fixed %}
-      {% include newsletter.liquid center=true %}
-    {% endif %}
-  </article>
+  {% if page.journal_covers %}
+    <section class="block">
+      <div class="block-head"><h2>Where the work appeared</h2></div>
+      {% include journal_covers.liquid %}
+    </section>
+  {% endif %}
 </div>

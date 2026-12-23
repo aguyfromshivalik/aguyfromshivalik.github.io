@@ -1,6 +1,6 @@
 # How to update: Journal cover strip (“Where the work appeared”)
 
-On the **Home** page, under the heading **Where the work appeared**, there is a horizontal strip of journal **issue covers**. Each cover should match the **volume/issue where the paper was published** (not a generic journal logo).
+On the **Home** page, under the heading **Where the work appeared**, there is a grid of journal **issue covers**. Each cover should match the **volume/issue where the paper was published** (not a generic journal logo).
 
 You normally edit only the image folder and the data file — not the layout include.
 
@@ -10,7 +10,7 @@ You normally edit only the image folder and the data file — not the layout inc
 | --- | --- |
 | Cover images | `assets/img/journal_covers/` |
 | Strip list + captions + links | `_data/journal_covers.yml` |
-| Markup / L–R scroll (rarely touch) | `_includes/journal_covers.liquid` |
+| Markup (rarely touch) | `_includes/journal_covers.liquid` |
 | Toggle on Home | `_pages/about.md` → `journal_covers: true` |
 | Section heading | `_layouts/about.liquid` (“Where the work appeared”) |
 
@@ -64,4 +64,4 @@ Or set `journal_covers: true` again to show it.
 ## What you should not need
 
 - No change to Publications bibliography for this strip (that page uses `preview` images separately under `assets/img/publication_preview/`).
-- No edit to CSS unless you want different strip sizing (`_sass/_base.scss`, classes `.journal-cover-*`).
+- No edit to CSS unless you want different strip sizing (`_sass/_site.scss`, class `.covers`).
