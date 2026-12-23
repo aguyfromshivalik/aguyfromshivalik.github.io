@@ -1267,26 +1267,471 @@ html[data-theme-setting="system"] .theme-icon-system {
   }
 }
 
-.pes-interactive-block {
+// Potential energy surface and dynamics: _includes/surface_player.liquid, assets/js/surface.js
+.surface-block {
   margin: 2.5rem 0;
+
+  .small {
+    max-width: 52rem;
+    margin-top: 1rem;
+    color: var(--soft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
 }
 
-.pes-interactive-caption {
-  margin-bottom: 0.75rem;
-  color: var(--soft);
-  font-size: 0.9375rem;
-}
-
-.pes-interactive-container {
-  overflow: hidden;
-  border: 1px solid var(--rule);
+.surface {
+  // The landscape from its lowest to its highest point, always from darker to lighter.
+  --height-1: #0c4a6e;
+  --height-2: #0e7490;
+  --height-3: #14b8a6;
+  --height-4: #9cc95c;
+  --height-5: #e3b94f;
+  --height-6: #fbe8a6;
+  --contour: #0b2f42;
+  --path: #c4410c; // trajectories, and what still misses in the fit
+  --cream: #fffaf0; // trajectories that do not react
+  --apart: #5b2a86; // trajectories that dissociate
+  --point: #17323f;
+  --bar: #a9d8d0;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
   border-radius: 4px;
+  background: var(--map-high);
 
-  iframe {
+  html[data-theme="dark"] & {
+    --height-1: #0d4565;
+    --height-2: #0e6a83;
+    --height-3: #159c8f;
+    --height-4: #84ad52;
+    --height-5: #c5a147;
+    --height-6: #dccb91;
+    --path: #f2661f;
+    --point: #d5e4e6;
+    --bar: #2b776d;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  &.is-missing .surface-stage {
+    display: none;
+  }
+}
+
+// Play, one bar with a checkpoint where each stage begins, and the speed.
+.surface-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 1.25rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.surface-track {
+  --y: 2.35rem;
+  position: relative;
+  height: 3.25rem;
+  margin-right: 0.5rem;
+
+  svg {
+    position: absolute;
+    top: 1.65rem;
+    left: 0;
+    width: 100%;
+    height: 1rem;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 6px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .surface-done {
+    clip-path: inset(-6px calc(100% - var(--done, 0) * 100%) -6px -6px);
+
+    path {
+      stroke: var(--bar);
+    }
+  }
+
+  // Invisible but real: it keeps mouse, touch and arrow-key control.
+  input {
+    position: absolute;
+    top: 1.4rem;
+    left: 0;
+    width: 100%;
+    height: 1.85rem;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 2px;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  button {
+    position: relative;
+    height: 3.25rem;
+    margin-left: -0.6rem;
+    padding: 0 0.5rem 1.6rem 0.6rem;
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.6rem;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: none;
+
+    // The checkpoint
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--y) - 0.4rem);
+      left: 0.2rem;
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 2px solid var(--map-high);
+      border-radius: 50%;
+      background: var(--ink);
+      pointer-events: auto;
+    }
+
+    span {
+      pointer-events: auto;
+    }
+
+    span:last-child {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-current] {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    &[aria-current]::after {
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+  }
+}
+
+.surface-speed {
+  display: grid;
+  color: var(--soft);
+  font-size: 0.8125rem;
+
+  input {
+    width: 5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--second);
+  }
+}
+
+.surface-stage {
+  position: relative;
+  height: clamp(24rem, 62vh, 33rem);
+
+  canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: clamp(30rem, 78vh, 42rem);
+    height: 100%;
+  }
+
+  [data-over] {
+    cursor: grab;
+    touch-action: pan-y;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  .is-map & [data-over] {
+    cursor: default;
+  }
+}
+
+.surface-tools button,
+.surface-runs button {
+  min-height: 2.5rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--map-high);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ink);
+  }
+}
+
+.surface-tools {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  gap: 0.5rem;
+  pointer-events: none;
+
+  span {
+    margin-right: auto;
+    color: var(--soft);
+    font-size: 0.8125rem;
+  }
+
+  button {
+    min-width: 6rem;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 60rem), (pointer: coarse) {
+  .surface-tools span {
+    visibility: hidden;
+  }
+}
+
+.surface-foot {
+  .roaming-stage {
+    min-height: 1.65em;
+    max-width: 52rem;
+    text-align: left;
+  }
+}
+
+// The hundred collisions, counted.
+.surface-tally {
+  max-width: 44rem;
+  margin: 0.5rem 0 0;
+  padding-left: 4rem;
+
+  .is-reacts {
+    --kind: var(--path);
+  }
+
+  .is-back {
+    --kind: var(--cream);
+  }
+
+  .is-apart {
+    --kind: var(--apart);
+  }
+
+  .is-open {
+    --kind: var(--soft);
+  }
+
+  > div {
+    display: flex;
+    height: 0.9rem;
+    background: var(--rule); // still in progress
+    border: 1px solid var(--soft);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  i {
+    background: var(--kind);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.25rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  li {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  li:not(.is-left)::before {
+    content: "";
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.4rem;
+    border: 1px solid var(--soft);
+    border-radius: 50%;
+    background: var(--kind);
+  }
+
+  .is-left {
+    color: var(--soft);
+  }
+}
+
+// Always takes its room, so that nothing jumps between the steps.
+.surface-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-top: 0.75rem;
+  padding-left: 4rem;
+  font-size: 0.9375rem;
+  visibility: hidden;
+
+  .is-colliding & {
+    visibility: visible;
+  }
+
+  fieldset {
+    display: flex;
+    margin: 0;
+    padding: 0;
     border: 0;
+  }
+
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  fieldset label {
+    position: relative;
+    margin-left: -1px;
+    cursor: pointer;
+  }
+
+  fieldset input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  fieldset span {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--rule);
+    line-height: 1.4rem;
+    white-space: nowrap;
+  }
+
+  fieldset label:first-of-type span {
+    border-radius: 4px 0 0 4px;
+  }
+
+  fieldset label:last-of-type span {
+    border-radius: 0 4px 4px 0;
+  }
+
+  fieldset input:checked + span {
+    position: relative;
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  fieldset input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.surface-energy {
+  display: grid;
+  flex: 1 1 11rem;
+  max-width: 18rem;
+
+  span {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+}
+
+.surface-runs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 44rem) {
+  .surface-bar {
+    gap: 0 0.9rem;
+  }
+
+  .surface-speed {
+    display: none;
+  }
+
+  .surface-track button {
+    font-size: 0.75rem;
+
+    span:first-child {
+      display: none;
+    }
+
+    span:last-child {
+      display: inline;
+    }
+  }
+
+  .surface-stage {
+    height: 25rem;
+  }
+
+  .surface-foot .roaming-stage {
+    min-height: 5em;
+  }
+
+  // Too tall here to keep empty room for it.
+  .surface:not(.is-colliding) .surface-options {
+    display: none;
+  }
+
+  .surface-options,
+  .surface-tally {
+    padding-left: 0;
   }
 }
 

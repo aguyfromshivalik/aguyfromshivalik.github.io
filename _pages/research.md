@@ -5,6 +5,7 @@ title: Research
 description: Reaction dynamics, potential energy surfaces, and a bit of machine learning.
 nav: true
 nav_order: 2
+surface: true # loads the script for the surface figure
 seo_description: How Ajay M. Rawat studies chemical reactions, from building potential energy surfaces to quantum and classical state-to-state dynamics.
 ---
 
@@ -39,18 +40,15 @@ seo_description: How Ajay M. Rawat studies chemical reactions, from building pot
 </div>
 </section>
 
-<div class="pes-interactive-block">
-  <p class="pes-interactive-caption">
-    Interactive sketch of the pipeline: build a surface, then watch reactive motion on it.
-  </p>
-  <div class="pes-interactive-container">
-    <iframe
-      src="{{ '/assets/html/pes_interactive.html' | relative_url }}"
-      title="Interactive 3D potential energy surface: from construction to dynamics"
-      loading="lazy"
-      data-follow-theme
-    ></iframe>
-  </div>
+<div class="surface-block">
+{% include surface_player.liquid %}
+<p class="small">
+  Potential energy surface and classical dynamics of HeLiH<sup>+</sup> in the collinear arrangement He&ndash;Li&ndash;H. Model surface:
+  pair potentials and long-range terms with the parameters of <a href="{{ '/assets/pdf/thesis.pdf' | relative_url }}#page=119">Chapter&nbsp;4 of the thesis</a>,
+  plus an induced-dipole three-body term. The surface fitted to <i>ab initio</i> energies is reported in
+  <a href="{{ '/publications/' | relative_url }}#pes_ajay"><i>J.&nbsp;Chem.&nbsp;Phys.</i> 2024</a>. Trajectories run on the model surface and start from the
+  zero-point level of the diatom; the outcome counts are illustrative. 1&nbsp;a<sub>0</sub> = 0.529&nbsp;&Aring;.
+</p>
 </div>
 
 <section class="research-row research-sub">

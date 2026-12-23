@@ -12,7 +12,7 @@ This `how-to-update/` folder (and the root `README.md`) are **excluded from the 
 | Home (`/`) | `_pages/about.md`, plus includes driven by its front matter |
 | News (`/news/`, also “What happened recently” on Home) | `_news/*.md` |
 | Publications (`/publications/`) | `_bibliography/papers.bib` + `assets/img/publication_preview/` |
-| Research (`/research/`) | `_pages/research.md` (+ `assets/html/pes_interactive.html` for the demo) |
+| Research (`/research/`) | `_pages/research.md` (the surface figure: `_includes/surface_player.liquid`, `assets/js/surface.js`) |
 | Animations (`/animations/`) | See [animations.md](animations.md) |
 | Memories (`/memories/`) | See [memories.md](memories.md) |
 | Others (`/others/`) and Quotes | See [others.md](others.md) |
@@ -148,13 +148,16 @@ Keep BibTeX keys unique. After editing, rebuild so the publications page refresh
 **File:** `_pages/research.md`  
 Edit the prose and sections there.
 
-The interactive PES block uses:
+The surface figure (surface and dynamics) is in:
 
-```text
-assets/html/pes_interactive.html
-```
+| What | Path |
+| --- | --- |
+| Buttons and layout | `_includes/surface_player.liquid` |
+| Physics, words and playback | `assets/js/surface.js` (its first lines say where every number comes from) |
+| The note under it | `_pages/research.md`, below `{% raw %}{% include surface_player.liquid %}{% endraw %}` |
+| Colours | `.surface` in `_sass/_site.scss` |
 
-Change the iframe `src` in `research.md` only if you rename or move that HTML file.
+`assets/html/pes_interactive.html` is the earlier version. No page uses it any more.
 
 ---
 

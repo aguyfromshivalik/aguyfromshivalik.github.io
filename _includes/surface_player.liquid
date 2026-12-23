@@ -1,0 +1,55 @@
+{%- comment -%} Potential energy surface and dynamics, on the Research page. Physics, drawing and playback: assets/js/surface.js {%- endcomment -%}
+<figure class="roaming surface" id="surface" data-surface>
+  <div class="surface-stage" data-stage>
+    <canvas data-gl aria-hidden="true"></canvas>
+    <canvas data-over tabindex="0" role="img" aria-label="The potential energy of He, Li⁺ and H on a line, drawn as a landscape over the two distances Li–He and Li–H. Two valleys, one for LiH⁺ and one for LiHe⁺, meet in a well where Li⁺ holds both atoms. The left and right arrow keys turn it, plus and minus zoom."></canvas>
+    <div class="surface-tools" data-tools hidden>
+      <span>Drag to turn, Ctrl + scroll to zoom</span>
+      <button type="button" data-view aria-pressed="false">Map view</button>
+    </div>
+  </div>
+  <div class="surface-bar" data-controls hidden>
+    <button type="button" class="player-button" aria-label="Play">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6L19 12z"/><path class="icon-pause" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>
+    </button>
+    <div class="surface-track" data-track>
+      <svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q50 3 100 14Q150 3 200 14Q250 3 300 14Q350 3 400 14"/></svg>
+      <svg class="surface-done" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q50 3 100 14Q150 3 200 14Q250 3 300 14Q350 3 400 14"/></svg>
+      <input type="range" min="0" max="4000" value="0" data-position aria-label="Position in the animation">
+      <ol data-steps>
+        <li><button type="button" aria-label="Sampling configurations"><span>Sampling configurations</span><span>Sampling</span></button></li>
+        <li><button type="button" aria-label="Potential energies"><span>Potential energies</span><span>Energies</span></button></li>
+        <li><button type="button" aria-label="Fitting the PES"><span>Fitting the PES</span><span>Fitting</span></button></li>
+        <li><button type="button" aria-label="Reaction dynamics"><span>Reaction dynamics</span><span>Dynamics</span></button></li>
+      </ol>
+    </div>
+    <label class="surface-speed"><span>Speed</span><input type="range" min="0.25" max="2.5" step="0.25" value="1" data-speed></label>
+  </div>
+  <div class="surface-foot" data-foot hidden>
+    <p class="roaming-stage" data-words></p>
+    <div class="surface-tally" data-tally hidden>
+      <div aria-hidden="true"><i class="is-reacts"></i><i class="is-back"></i><i class="is-apart"></i><i class="is-open"></i></div>
+      <ul>
+        <li class="is-reacts"><b>0</b> reactive</li>
+        <li class="is-back"><b>0</b> non-reactive</li>
+        <li class="is-apart"><b>0</b> dissociation</li>
+        <li class="is-open" hidden><b>0</b> still bound after 24 ps</li>
+        <li class="is-left"><b>100</b> in progress</li>
+      </ul>
+    </div>
+    <div class="surface-options" data-options>
+      <fieldset>
+        <legend>Reaction</legend>
+        <label><input type="radio" name="surface-direction" value="1" checked><span>H + LiHe⁺</span></label>
+        <label><input type="radio" name="surface-direction" value="0"><span>He + LiH⁺</span></label>
+      </fieldset>
+      <label class="surface-energy"><span>Collision energy <output data-energy></output></span><input type="range" min="0.01" max="0.3" step="0.01" value="0.04" data-energy-input></label>
+      <div class="surface-runs">
+        <button type="button" data-again>New trajectory</button>
+        <button type="button" data-many>100 trajectories</button>
+      </div>
+    </div>
+  </div>
+  <p class="surface-missing" data-missing hidden>This figure needs WebGL 2, which this browser does not offer.</p>
+  <noscript><p>This figure needs JavaScript.</p></noscript>
+</figure>
