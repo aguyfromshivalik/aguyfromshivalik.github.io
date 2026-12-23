@@ -163,7 +163,6 @@ kramdown:
 include: ["_pages"]
 exclude:
   - bin/
-  - preview.sh
   - orignal_README.md
   - requirements.txt
   - node_modules/

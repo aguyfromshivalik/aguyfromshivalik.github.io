@@ -211,20 +211,6 @@ Avoid casual edits to plugin/theme blocks unless you know what they do.
 
 ---
 
-## Preview changes locally
-
-From the repo root (see the main `README.md` for the one-time setup):
-
-```bash
-./preview.sh
-```
-
-Then open `http://127.0.0.1:4000/`.
-
-After editing `_data/*.yml` or many assets, a refresh (or restart serve) may be needed.
-
----
-
 ## Deploy
 
-This repo is meant for **GitHub Pages**. Commit and push to the branch that Pages builds from (usually `main` / `master`). The live site updates after the Pages build finishes — not instantly when you only edit files locally.
+This repo is meant for **GitHub Pages**. Commit and push to the branch that Pages builds from (usually `main` / `master`). The live site updates after the Pages build finishes.

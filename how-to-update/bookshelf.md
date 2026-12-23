@@ -45,15 +45,7 @@ What the book was for you.
 6. `order` is left to right. The Prophet is `1`, Pride and Prejudice is `2`. Use the next number for a new book.
 7. Leave `_shelf/copy-me.md` as `published: false`.
 
-Save and refresh `/others/bookshelf/`.
-
-If the new book does not appear, restart the local server once:
-
-```bash
-./preview.sh
-```
-
-The `_shelf/` folder is registered in `_config.yml`. A server that was already running before that folder existed will not see new book files until it is restarted.
+The book appears on `/others/bookshelf/` after the next deploy.
 
 ## Replace a cover
 

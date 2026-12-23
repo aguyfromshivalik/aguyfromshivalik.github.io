@@ -1,21 +1,5 @@
 # Website update notes
 
-## Preview on this computer
-
-```bash
-./preview.sh
-```
-
-Then open <http://localhost:4000>. Pages rebuild when you save a file; stop it with Ctrl+C.
-Nothing is published until you commit and push.
-
-It uses Ruby 3.3 and ImageMagick from the conda environment `website`. To make that environment on another computer:
-
-```bash
-conda create -n website -c conda-forge --override-channels ruby=3.3 imagemagick compilers make
-conda run -n website bundle install
-```
-
 ## Where the design lives
 
 | What | File |

@@ -50,13 +50,7 @@ meaning: One paragraph with the meaning.
 meaning_lang: hi
 ```
 
-6. Save and refresh. If the quote does not appear, restart the local server once:
-
-```bash
-./preview.sh
-```
-
-The quotes folder is registered in `_config.yml`. A server that was already running before that change will not see new quote files until it is restarted.
+The quote appears on `/others/quotes/` after the next deploy.
 
 ## Add a book
 
