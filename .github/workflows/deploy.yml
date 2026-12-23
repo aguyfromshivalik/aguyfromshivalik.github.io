@@ -11,6 +11,9 @@ on:
       - "**.html"
       - "**.js"
       - "**.liquid"
+      - "**.scss"
+      - "**.xml"
+      - "**.rb"
       - "**/*.md"
       - "**.yml"
       - ".github/workflows/deploy.yml"
@@ -39,6 +42,9 @@ on:
       - "**.html"
       - "**.js"
       - "**.liquid"
+      - "**.scss"
+      - "**.xml"
+      - "**.rb"
       - "**/*.md"
       - "**.yml"
       - ".github/workflows/deploy.yml"
@@ -68,41 +74,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Ruby 💎
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.5"
+          ruby-version: "3.3" # the newest 3.3, because GitHub drops the older ones
           bundler-cache: true
-      - name: Setup Python 🐍
-        uses: actions/setup-python@v5
+      # The small copies of the photos are the slow part. They are kept between builds until a photo changes.
+      - name: Restore small photos 🖼️
+        id: photos
+        uses: actions/cache@v6
         with:
-          python-version: "3.13"
-          cache: "pip" # caching pip dependencies
-      - name: Setup Node 🧰
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - name: Install JS deps 📦
-        run: npm ci
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          propertyPath: "giscus.repo"
-          value: ${{ github.repository }}
-      - name: Install and Build 🔧
+          path: _site/assets/img
+          key: photos-${{ hashFiles('assets/img/**', '_config.yml', '.github/workflows/deploy.yml') }}
+      - name: Make small photos 🖼️
+        if: steps.photos.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade --break-system-packages nbconvert
-          export JEKYLL_ENV=production
+          command -v convert || { sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick; }
+          # Same names, widths and quality as under "imagemagick:" in _config.yml, but several at a time.
+          # Any that are missing here are made by Jekyll during the build.
+          find assets/img -type f -regextype posix-extended -iregex '.*\.(jpe?g|png|tiff|gif)' -print0 |
+            xargs -0 -P "$(nproc)" -I{} bash -c '
+              out="_site/${1%.*}"; mkdir -p "$(dirname "$out")"
+              for w in 480 800 1400; do convert "$1" -quality 85 -resize "$w>" "$out-$w.webp"; done' _ {}
+      - name: Build 🔧
+        env:
+          JEKYLL_ENV: production
+          LANG: C.UTF-8
+        run: |
+          # Jekyll remakes a small photo that is older than its original, and the checkout made the originals new.
+          find _site/assets/img -name '*.webp' -exec touch {} +
           bundle exec jekyll build
       - name: Purge unused CSS 🧹
-        run: |
-          npm install -g purgecss
-          purgecss -c purgecss.config.js
+        run: npx --yes purgecss@8 -c purgecss.config.js
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
