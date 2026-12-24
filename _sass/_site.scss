@@ -2610,7 +2610,9 @@ html.has-script[data-theme="dark"] .carousel .photo a {
 // With JavaScript: books standing on wooden shelves. site.js opens them and gives each spine the colour of its cover.
 .has-script {
   .shelf {
-    --row: 20rem;
+    // One millimetre of a real book. Heights, widths and thicknesses all use it.
+    --mm: 0.1rem;
+    --row: 27rem;
     --board: 1rem;
     --dim: rgba(0, 0, 0, 0);
     display: flex;
@@ -2623,11 +2625,11 @@ html.has-script[data-theme="dark"] .carousel .photo a {
     // them. The light comes from above left. Three rows are drawn in one picture, which repeats as the shelf grows.
     background:
       linear-gradient(var(--dim), var(--dim)),
-      url("../img/textures/shelf-top.webp") 50% 0 / 75rem 1.1rem repeat-x,
-      url("../img/textures/shelf-side.webp") 0 0 / 1rem 60rem repeat-y,
-      url("../img/textures/shelf-side.webp") 100% 20rem / 1rem 60rem repeat-y,
+      url("../img/textures/shelf-top.webp") 50% 0 / 101rem 1.1rem repeat-x,
+      url("../img/textures/shelf-side.webp") 0 0 / 1rem 81rem repeat-y,
+      url("../img/textures/shelf-side.webp") 100% 27rem / 1rem 81rem repeat-y,
       linear-gradient(90deg, rgba(8, 5, 2, 0.75) 1rem, rgba(8, 5, 2, 0.3) 1.6rem, transparent 3.5rem, transparent calc(100% - 1.9rem), rgba(8, 5, 2, 0.45) calc(100% - 1rem)),
-      url("../img/textures/shelf-back.webp") 50% 1.1rem / 75rem 60rem;
+      url("../img/textures/shelf-back.webp") 50% 1.1rem / 101rem 81rem;
     box-shadow: 0 0.5rem 0.9rem -0.4rem rgba(0, 0, 0, 0.45);
   }
 
@@ -2638,37 +2640,11 @@ html.has-script[data-theme="dark"] .carousel .photo a {
     display: flex;
     align-items: flex-end;
     perspective: 60rem;
-    --tall: 15rem;
+    --tall: calc(var(--high) * var(--mm));
   }
 
-  .book:nth-child(5n + 2) {
-    --tall: 13.9rem;
-  }
-
-  .book:nth-child(5n + 3) {
-    --tall: 16.2rem;
-  }
-
-  .book:nth-child(7n + 4) {
-    --tall: 13.3rem;
-  }
-
-  .book:nth-child(6n + 5) {
-    --tall: 15.5rem;
-  }
-
-  // Some are thicker. Cloth is woven and has a groove along both joints; the others are printed paper.
-  .book:nth-child(4n + 1) .book-spine {
-    padding-left: 0.8rem;
-    padding-right: 0.8rem;
-  }
-
-  .book:nth-child(7n + 3) .book-spine {
-    padding-left: 0.65rem;
-    padding-right: 0.65rem;
-  }
-
-  .book:nth-child(3n + 1) .book-spine {
+  // Cloth is woven and has a groove along both joints; the others, and all thin books, are printed paper.
+  .book:nth-child(3n + 1):not(.is-thin) .book-spine {
     --finish: url("../img/textures/spine-cloth.webp");
     --joint: rgba(0, 0, 0, 0.34);
     border-radius: 3px 3px 1px 1px;
@@ -2684,12 +2660,12 @@ html.has-script[data-theme="dark"] .carousel .photo a {
   .book:nth-child(5n + 2) .book-title,
   .book:nth-child(5n + 4) .book-title {
     font-family: var(--sans);
-    font-size: 0.9375rem;
+    font-size: 0.94em;
   }
 
   // The last one leans on its neighbour until it is taken out.
   .book:last-child:not(:first-child) {
-    margin-left: 1.6rem;
+    margin-left: calc(var(--tall) * 0.087);
   }
 
   .book:last-child:not(:first-child) button:not([aria-pressed="true"]) {
@@ -2709,7 +2685,7 @@ html.has-script[data-theme="dark"] .carousel .photo a {
   }
 
   .book button {
-    width: auto;
+    width: calc(var(--thick) * var(--mm));
     height: var(--tall);
     cursor: pointer;
     transform-origin: 0 100%;
@@ -2748,9 +2724,14 @@ html.has-script[data-theme="dark"] .carousel .photo a {
     display: flex;
     flex-wrap: wrap;
     align-content: center;
+    justify-content: space-between;
     column-gap: 0.7rem;
+    width: 100%;
     height: 100%;
-    padding: 1rem 0.5rem 0.85rem;
+    padding: 0.9rem 0 0.8rem;
+    // site.js finds the largest letters that fit the thickness.
+    font-size: var(--letters, 0.625rem);
+    line-height: 1.1;
     border-radius: 1px;
     // From front to back: rubbed ends and folds, the round of the spine in soft light with the gap to the next book
     // dark, the joints, a little shade at the foot, the weave or the paper, and the print.
@@ -2769,7 +2750,8 @@ html.has-script[data-theme="dark"] .carousel .photo a {
   }
 
   .book-title {
-    font-size: 1rem;
+    font-size: 1em;
+    line-height: inherit;
     text-wrap: balance;
   }
 
@@ -2777,7 +2759,8 @@ html.has-script[data-theme="dark"] .carousel .photo a {
   .book-author {
     margin-block: auto;
     margin-inline-start: auto;
-    font-size: 0.8125rem;
+    font-size: 0.84em;
+    line-height: inherit;
   }
 
   // Marks poke out of the top of the book; the ribbon also hangs out below, over the edge of the board.
@@ -2825,20 +2808,33 @@ html.has-script[data-theme="dark"] .carousel .photo a {
     position: absolute;
     top: 0;
     left: 100%;
-    width: calc(var(--tall) * 0.66);
+    width: max-content;
     height: 100%;
     transform: rotateY(90deg);
     transform-origin: 0 50%;
     backface-visibility: hidden;
     pointer-events: none;
 
+    picture {
+      display: block;
+      height: 100%;
+    }
+
+    // As wide as the picture asks for.
     img,
     .book-blank {
+      width: auto;
+      max-width: none;
       height: 100%;
       aspect-ratio: auto;
       border: 0;
       border-radius: 0 2px 2px 0;
       background: var(--spine, #5d3a30);
+    }
+
+    .book-blank {
+      display: block;
+      aspect-ratio: 2 / 3;
     }
 
     // The groove beside the spine.
@@ -2848,6 +2844,13 @@ html.has-script[data-theme="dark"] .carousel .photo a {
       inset: 0;
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 2%, rgba(0, 0, 0, 0.2) 5%, transparent 9%);
     }
+  }
+
+  // With `width`: the picture has another shape than the book, so it is cut on the left.
+  .is-cut .book-cover img {
+    width: calc(var(--wide) * var(--mm));
+    object-fit: cover;
+    object-position: 100% 50%;
   }
 
   .is-out .book-pull {

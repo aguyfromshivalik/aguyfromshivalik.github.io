@@ -329,6 +329,24 @@
       var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (panel) timer = setTimeout(function () { panel.showModal(); }, calm ? 0 : 650);
     };
+    // Spines are as thick as the real books, so the letters adapt: the largest that fit, on one line or more.
+    var fit = function (book) {
+      var spine = book.querySelector(".book-spine");
+      var parts = Array.prototype.slice.call(spine.children);
+      var edge = spine.offsetWidth * 0.07;
+      for (var size = 20; size >= 8; size -= 0.5) {
+        spine.style.setProperty("--letters", size / 16 + "rem");
+        var fits = parts.every(function (part) {
+          return part.offsetLeft >= edge - 1 && part.offsetLeft + part.offsetWidth <= spine.offsetWidth - edge + 1 && part.offsetTop + part.offsetHeight <= spine.offsetHeight - 8;
+        });
+        if (fits) return;
+      }
+    };
+    var fitAll = function () {
+      shelf.querySelectorAll(".book").forEach(fit);
+    };
+    fitAll();
+    if (document.fonts) document.fonts.ready.then(fitAll);
     shelf.querySelectorAll(".book").forEach(function (book) {
       book.querySelector("button").addEventListener("click", function () {
         if (out === book) putBack();

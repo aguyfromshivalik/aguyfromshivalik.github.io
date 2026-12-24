@@ -1,10 +1,13 @@
 {%- comment -%}
-  All books stand on one shelf, in the order of `order`. A book with `reading: true` carries a red "Reading" ribbon,
-  and a book with a note a yellow "Note" slip; picking it opens the note. Without JavaScript the shelf is a grid of
+  All books stand on one shelf, in the order of `order`, after the ones with `reading: true`. Those carry a red
+  "Reading" ribbon, and a book with a note a yellow "Note" slip; picking it opens the note. Every book has its real
+  size, from `height` and `thickness` in millimetres; `pages` gives a thickness when that is not known. Without JavaScript the shelf is a grid of
   covers with the notes below. Behaviour: assets/js/site.js. Look: _sass/_site.scss, from "The bookshelf".
 {%- endcomment -%}
 {%- assign books = site.shelf | sort: 'order' -%}
 {%- assign reading = books | where: 'reading', true -%}
+{%- assign others = books | where_exp: 'book', 'book.reading != true' -%}
+{%- assign books = reading | concat: others -%}
 {%- assign with_note = 0 -%}
 {%- capture notes -%}
   {% for book in books %}
@@ -33,7 +36,9 @@
 <ul class="shelf" data-shelf>
   {% for book in books %}
     {% assign note = book.content | strip_html | strip %}
-    <li class="book">
+    {% assign thickness = book.thickness %}
+    {% unless thickness %}{% assign thickness = book.pages | default: 300 | times: 0.066 | round | at_least: 5 %}{% endunless %}
+    <li class="book{% if thickness < 18 %} is-thin{% endif %}{% if book.width %} is-cut{% endif %}" style="--high: {{ book.height | default: 198 }}; --thick: {{ thickness }}{% if book.width %}; --wide: {{ book.width }}{% endif %}">
       <button type="button"{% if note != '' %} aria-haspopup="dialog" data-opens="note-{{ book.slug }}"{% else %} aria-pressed="false"{% endif %}>
         <span class="book-pull"><span class="book-turn">
           {% if book.reading or note != '' %}<span class="book-marks">{% if book.reading %}<span class="mark mark-reading">Reading</span> {% endif %}{% if note != '' %}<span class="mark mark-note">Note</span> {% endif %}</span>{% endif %}

@@ -3,6 +3,8 @@ title: The Prophet
 author: Kahlil Gibran
 cover: /assets/img/shelf/the-prophet.jpg
 order: 1
+height: 178
+pages: 122
 ---
 
 No other book consciously wired my thoughts more than 'The Prophet' by Khalil Gibran.

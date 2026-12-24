@@ -3,7 +3,7 @@
 **My bookshelf** (`/others/bookshelf/`) is the tile on **Others**.
 Each book is its own file. The books stand on wooden shelves with the title and author on the spine. A click takes a book out and turns it to its cover. New books get a spine by themselves, in the colours of the left edge of their cover, and the shelf adds rows as it fills.
 
-All books stand together, in the order of `order`. The book you are reading has a red **Reading** ribbon, and a book with a note has a yellow **Note** slip. Picking a book with a note opens the note in a large panel, with its own scroll bar when it is long. A book can have both.
+All books stand together, in the order of `order`, and the book you are reading comes first. It has a red **Reading** ribbon, and a book with a note has a yellow **Note** slip. Picking a book with a note opens the note in a large panel, with its own scroll bar when it is long. A book can have both.
 
 You normally do **not** edit `_pages/my-bookshelf.md`.
 
@@ -35,6 +35,8 @@ title: Pride and Prejudice
 author: Jane Austen
 cover: /assets/img/shelf/pride-and-prejudice.jpg
 order: 2
+height: 178
+thickness: 26
 ---
 
 What the book was for you.
@@ -43,9 +45,21 @@ What the book was for you.
 4. `title` and `author` are printed on the spine.
 5. The text under the second `---` line is your note. Blank lines start a new paragraph. Leave it empty if you only want the cover for now.
 6. `order` is left to right. The Prophet is `1`, Pride and Prejudice is `2`. Use the next number for a new book.
-7. Leave `_shelf/copy-me.md` as `published: false`.
+7. `height` and `thickness` are those of the real book, in millimetres. All books are drawn at the same scale. See "The size of a book" below.
+8. Leave `_shelf/copy-me.md` as `published: false`.
 
 The book appears on `/others/bookshelf/` after the next deploy.
+
+## The size of a book
+
+| Line | What it is |
+| --- | --- |
+| `height: 198` | Height in millimetres. Without it the book is 198 mm high, a common paperback. |
+| `thickness: 15` | Thickness of the spine in millimetres. |
+| `pages: 240` | Only when you do not know the thickness. The shelf then takes 0.066 mm for each page, the average of the books here. Without `thickness` and `pages` it takes 300 pages. |
+| `width: 130` | Only when the cover picture has another shape than the book. The picture is then cut on the left to this width in millimetres. Otherwise the cover is as wide as its picture. |
+
+A ruler on your own copy is the best source: write `thickness:` and delete `pages:`. The books that still have `pages:` are estimates. The title and author get smaller by themselves on a thin book.
 
 ## Replace a cover
 
@@ -56,9 +70,9 @@ Keep the path starting with `/assets/img/shelf/`.
 
 ## Currently reading
 
-Put `reading: true` in a book's front matter and it gets the **Reading** ribbon. Several books can have it at the same time.
+Put `reading: true` in a book's front matter and it gets the **Reading** ribbon and moves to the front of the top shelf. Several books can have it at the same time.
 
-When you finish the book, delete that line or set it to `false`. The ribbon goes away and the book stays in its place.
+When you finish the book, delete that line or set it to `false`. The ribbon goes away and the book moves to its place in `order`.
 
 ## Add a note to a book already on the shelf
 
